@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Загрузка трека — Bigserver{% endblock %}
+
+{% block content %}
+<div class="card form-card" style="max-width: 640px; margin: 0 auto;">
+    <div class="card-head">
+        <span class="card-index">04</span>
+        <h2>Загрузить трек</h2>
+    </div>
+
+    {% if messages %}
+        <div class="messages">
+            {% for message in messages %}
+                <div class="message message-{{ message.tags }}">{{ message }}</div>
+            {% endfor %}
+        </div>
+    {% endif %}
+
+    <form method="post" enctype="multipart/form-data" class="stack">
+        {% csrf_token %}
+        {{ form.non_field_errors }}
+
+        <div class="field">
+            <label for="{{ form.title.id_for_label }}">Название</label>
+            {{ form.title }}
+            {{ form.title.errors }}
+        </div>
+
+        <div class="field">
+            <label for="{{ form.artist.id_for_label }}">Исполнитель</label>
+            {{ form.artist }}
+            {{ form.artist.errors }}
+        </div>
+
+        <div class="field">
+            <label for="{{ form.audio.id_for_label }}">Аудиофайл</label>
+            {{ form.audio }}
+            {{ form.audio.errors }}
+            <p class="hint">Поддерживаемые форматы: MP3, WAV, OGG и другие.</p>
+        </div>
+
+        <div class="form-row">
+            <div class="field">
+                <label for="{{ form.duration.id_for_label }}">Длительность (сек)</label>
+                {{ form.duration }}
+                {{ form.duration.errors }}
+            </div>
+            <div class="field">
+                <label for="{{ form.position.id_for_label }}">Порядок</label>
+                {{ form.position }}
+                {{ form.position.errors }}
+            </div>
+        </div>
+
+        <div class="field">
+            <label class="switch">
+                {{ form.is_active }}
+                <span class="toggle-ui" aria-hidden="true"><span class="toggle-knob"></span></span>
+                В эфире
+            </label>
+        </div>
+
+        <button type="submit" class="btn btn-primary">Загрузить трек</button>
+    </form>
+
+    <p class="hint" style="text-align:center; margin-top:16px;">
+        <a href="{% url 'radio:index' %}" style="color: var(--accent); text-decoration: underline;">← Назад к радио</a>
+    </p>
+</div>
+{% endblock %}

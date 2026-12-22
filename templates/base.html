@@ -1,0 +1,66 @@
+{% load static %}<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#080b14">
+    <title>{% block title %}Bigserver.by - услуга для каждого.{% endblock %}</title>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body>
+<div class="background" aria-hidden="true">
+    <div class="blob blob-one"></div>
+    <div class="blob blob-two"></div>
+    <div class="blob blob-three"></div>
+    <div class="grid-overlay"></div>
+</div>
+
+<div class="page">
+    <header class="site-header">
+        <a class="brand" href="{% url 'radio:index' %}">
+            <span class="brand-mark">W</span>
+            <span class="brand-text">
+                <strong>Bigserver</strong>
+                <small>radio / django</small>
+            </span>
+        </a>
+        <nav class="site-nav" aria-label="Основная навигация">
+            <a href="#radio">Радио</a>
+            <a href="#contact">Контакты</a>
+            <a href="#subscribe">Подписка</a>
+            {% if user.is_authenticated %}
+                <a href="{% url 'radio:song-upload' %}">Загрузить трек</a>
+                <a href="{% url 'logout' %}">Выйти</a>
+                {% if user.is_superuser %}
+                    <a href="{% url 'admin:index' %}">Админка</a>
+                {% endif %}
+            {% else %}
+                <a href="{% url 'login' %}">Войти</a>
+            {% endif %}
+        </nav>
+    </header>
+
+    <main>
+        {% if messages %}
+            <div class="messages" role="status" aria-live="polite">
+                {% for message in messages %}
+                    <div class="message message-{{ message.tags }}">{{ message }}</div>
+                {% endfor %}
+            </div>
+        {% endif %}
+
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer class="site-footer">
+        <span>Bigserver</span>
+        <span class="footer-dot"></span>
+        <span>Сделано с удовольствием.</span>
+        <span class="footer-spacer"></span>
+        <span>&copy; {% now "Y" %}</span>
+    </footer>
+</div>
+
+{% block scripts %}{% endblock %}
+</body>
+</html>

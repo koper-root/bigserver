@@ -1,0 +1,171 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block content %}
+<section class="hero" id="radio">
+    <div class="hero-copy">
+        <p class="eyebrow"><span class="pulse-dot"></span> Live from the database</p>
+        <h1>Музыка, которая<br><em>живёт в базе</em>.</h1>
+        <p class="lead">Выберите трек, включите песни и слушайте их по кругу. Всё хранится в SQLite и управляется через Django.</p>
+
+        <div class="player" id="player">
+            <div class="vinyl" aria-hidden="true"><span></span></div>
+            <div class="track-info">
+                <span class="track-label" id="nowLabel">Готово к прослушиванию</span>
+                <strong id="trackTitle">Песни включены</strong>
+                <span id="trackArtist">Нажмите play, чтобы начать</span>
+            </div>
+            <div class="player-controls">
+                <button type="button" class="icon-btn" id="prevBtn" aria-label="Предыдущий трек">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6h2.2v12H6zM15.5 5.5 18 12l-2.5 6.5z"/></svg>
+                </button>
+                <button type="button" class="play-btn" id="playBtn" aria-label="Play">
+                    <svg class="icon-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.14v13.72L19 12z"/></svg>
+                    <svg class="icon-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5h4v14H6zm8 0h4v14h-4z"/></svg>
+                </button>
+                <button type="button" class="icon-btn" id="nextBtn" aria-label="Следующий трек">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.8 6H13.6v12h2.2zM8.5 18.5 6 12l2.5-6.5z"/></svg>
+                </button>
+            </div>
+        </div>
+
+        <div class="hero-meta">
+            <span id="songCount">{{ song_count }} {% if song_count == 1 %}песня{% elif song_count > 1 and song_count < 5 %}песни{% else %}песен{% endif %} в базе</span>
+            <span class="dot"></span>
+            <span>SQLite + Django</span>
+        </div>
+    </div>
+
+    <div class="card form-card">
+        <div class="card-head">
+            <span class="card-index">01</span>
+            <h2>Настройка радио</h2>
+        </div>
+
+        <form id="topForm" class="stack" novalidate>
+            <div class="field">
+                <label for="searchInput">Поиск песни</label>
+                <div class="input-row">
+                    <input type="search" id="searchInput" name="q" placeholder="Название или исполнитель" autocomplete="off">
+                    <button type="submit" class="btn btn-ghost">Найти</button>
+                </div>
+            </div>
+
+            <div class="radio-block">
+                <label class="radio-pill" for="songRadio">
+                    <input type="radio" id="songRadio" name="songs" value="on" checked>
+                    <span class="radio-visual" aria-hidden="true"></span>
+                    <span class="radio-copy">
+                        <strong>Песни</strong>
+                        <small>Открыть окно настроек</small>
+                    </span>
+                </label>
+                <p class="hint">Нажмите на радио — откроется окно с переключателем «Вкл / Выкл».</p>
+            </div>
+
+            <p class="form-status" id="topStatus" role="status" aria-live="polite"></p>
+        </form>
+
+        <div class="mini-playlist" id="miniPlaylist" hidden>
+            <div class="mini-head">
+                <span>Найдено</span>
+                <b id="resultCount">0</b>
+            </div>
+            <ul id="resultList"></ul>
+        </div>
+
+        <noscript>
+            <p class="hint">Для работы радио включите JavaScript.</p>
+        </noscript>
+    </div>
+</section>
+
+<section class="section contact" id="contact">
+    <div class="section-intro">
+        <span class="card-index">02</span>
+        <h2>Обратная связь</h2>
+        <p>Есть идея для нового трека или вопрос по радио? Напишите нам.</p>
+    </div>
+
+    <div class="card form-card">
+        <form method="post" action="{% url 'radio:index' %}" class="stack">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="contact">
+            <div class="form-row">
+                <div class="field">
+                    <label for="{{ contact_form.name.id_for_label }}">Имя</label>
+                    {{ contact_form.name }}
+                    {{ contact_form.name.errors }}
+                </div>
+                <div class="field">
+                    <label for="{{ contact_form.email.id_for_label }}">Email</label>
+                    {{ contact_form.email }}
+                    {{ contact_form.email.errors }}
+                </div>
+            </div>
+            <div class="field">
+                <label for="{{ contact_form.message.id_for_label }}">Сообщение</label>
+                {{ contact_form.message }}
+                {{ contact_form.message.errors }}
+            </div>
+            <button type="submit" class="btn btn-primary">Отправить сообщение</button>
+        </form>
+    </div>
+</section>
+
+<section class="section subscribe" id="subscribe">
+    <div class="section-intro">
+        <span class="card-index">03</span>
+        <h2>Подписка</h2>
+        <p>Узнавайте о новых синглах и специальных эфирах. Без спама.</p>
+    </div>
+
+    <div class="card form-card">
+        <form method="post" action="{% url 'radio:index' %}" class="stack">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="subscribe">
+            <div class="field">
+                <label for="{{ subscribe_form.email.id_for_label }}">Email</label>
+                {{ subscribe_form.email }}
+                {{ subscribe_form.email.errors }}
+            </div>
+            <button type="submit" class="btn btn-primary">Подписаться</button>
+        </form>
+    </div>
+</section>
+
+<dialog id="settingsDialog" class="modal">
+    <div class="modal-card">
+        <button type="button" class="modal-close" id="modalClose" aria-label="Закрыть окно">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.4 5 12 10.6 17.6 5 19 6.4 13.4 12 19 17.6 17.6 19 12 13.4 6.4 19 5 17.6 10.6 12 5 6.4z"/></svg>
+        </button>
+
+        <p class="eyebrow">Radio settings</p>
+        <h2>Песни</h2>
+        <p class="modal-text">Треки берутся из таблицы <code>Song</code> в базе SQLite.</p>
+
+        <div class="toggle-row">
+            <label class="toggle-text" for="songToggle">Песни в эфире</label>
+            <label class="switch">
+                <input type="checkbox" id="songToggle" role="switch" aria-describedby="toggleHelp">
+                <span class="toggle-ui" aria-hidden="true"><span class="toggle-knob"></span></span>
+            </label>
+        </div>
+        <p class="hint" id="toggleHelp">Включите, чтобы играть треки по кругу. Выключите, чтобы остановить прослушивание.</p>
+
+        <div class="modal-status" id="modalStatus" role="status" aria-live="polite"></div>
+
+        <div class="db-list">
+            <div class="db-list-head"><span>База данных</span><span id="dbCount">—</span></div>
+            <ul id="songList"></ul>
+        </div>
+
+        <button type="button" class="btn btn-primary modal-done" id="modalDone">Готово</button>
+    </div>
+</dialog>
+{% endblock %}
+
+{% block scripts %}
+<script>window.RADIO_API = "{% url 'radio:songs-api' %}";</script>
+<script src="{% static 'js/radio.js' %}"></script>
+{% endblock %}

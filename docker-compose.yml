@@ -1,0 +1,13 @@
+services:
+  radio:
+    build: .
+    ports:
+      - "8000:8000"
+    volumes:
+      - bigserver_media:/var/data/bigserver/media
+      - bigserver_data:/app/data/
+    restart: unless-stopped
+
+volumes:
+  bigserver_media:
+  bigserver_data:
