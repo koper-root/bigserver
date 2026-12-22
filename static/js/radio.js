@@ -228,20 +228,24 @@
         topStatus.textContent = `Играет: ${filtered[0].title} — ${filtered[0].artist}`;
     }
 
-    async function loadSongs() {
+    async function fetchSongs() {
         try {
             const response = await fetch(API_URL, { headers: { Accept: "application/json" } });
             if (!response.ok) {
                 throw new Error("Request failed");
             }
             const data = await response.json();
-            playlist = Array.isArray(data.songs) ? data.songs : [];
+            return Array.isArray(data.songs) ? data.songs : [];
         } catch (error) {
             playlist = [];
             topStatus.textContent = "Не удалось загрузить песни из базы данных.";
             modalStatus.textContent = "Не удалось загрузить песни из базы данных.";
+            return [];
         }
+    }
 
+    async function loadSongs() {
+        playlist = await fetchSongs();
         songCount.textContent = `${playlist.length} ${pluralSongs(playlist.length)} в базе`;
         dbCount.textContent = playlist.length ? `${playlist.length} шт.` : "пусто";
         renderSongList();
@@ -326,8 +330,9 @@
         }
     });
 
-    topForm.addEventListener("submit", (event) => {
+    topForm.addEventListener("submit", async (event) => {
         event.preventDefault();
+        playlist = await fetchSongs();
         renderResults(searchInput.value);
     });
 

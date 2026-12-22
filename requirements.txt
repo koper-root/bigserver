@@ -1,1 +1,4 @@
 Django==6.1.4
+mutagen
+python-telegram-bot==22.8
+httpx==0.28.1

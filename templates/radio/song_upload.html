@@ -38,28 +38,7 @@
             <label for="{{ form.audio.id_for_label }}">Аудиофайл</label>
             {{ form.audio }}
             {{ form.audio.errors }}
-            <p class="hint">Поддерживаемые форматы: MP3, WAV, OGG и другие.</p>
-        </div>
-
-        <div class="form-row">
-            <div class="field">
-                <label for="{{ form.duration.id_for_label }}">Длительность (сек)</label>
-                {{ form.duration }}
-                {{ form.duration.errors }}
-            </div>
-            <div class="field">
-                <label for="{{ form.position.id_for_label }}">Порядок</label>
-                {{ form.position }}
-                {{ form.position.errors }}
-            </div>
-        </div>
-
-        <div class="field">
-            <label class="switch">
-                {{ form.is_active }}
-                <span class="toggle-ui" aria-hidden="true"><span class="toggle-knob"></span></span>
-                В эфире
-            </label>
+            <p class="hint">Поддерживаемые форматы: MP3, WAV, OGG и другие. Длительность и порядок будут определены автоматически, трек сразу включится в эфир.</p>
         </div>
 
         <button type="submit" class="btn btn-primary">Загрузить трек</button>

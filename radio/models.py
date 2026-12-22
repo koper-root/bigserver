@@ -3,7 +3,7 @@ from django.db import models
 
 class Song(models.Model):
     title = models.CharField("название", max_length=120)
-    artist = models.CharField("исполнитель", max_length=120)
+    artist = models.CharField("исполнитель", max_length=120, blank=True, default="")
     audio = models.FileField("аудиофайл", upload_to="audio/")
     duration = models.PositiveIntegerField("длительность, сек", default=0)
     is_active = models.BooleanField("в эфире", default=True)
